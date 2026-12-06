@@ -4,23 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Webhook Tester Studio</title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    
+
     <style>
         :root {
             --bg-body: #09090b;
             --bg-glass: rgba(24, 24, 27, 0.65);
             --bg-input: rgba(0, 0, 0, 0.4);
             --bg-terminal: #000000;
-            
+            --bg-modal: #18181b;
+
             --border-color: rgba(255, 255, 255, 0.1);
             --border-highlight: rgba(255, 255, 255, 0.2);
             --text-main: #f8fafc;
             --text-muted: #a1a1aa;
-            
+
             --primary: #6366f1;
             --accent: #06b6d4;
             --success: #34d399;
@@ -28,14 +29,14 @@
             --error: #f87171;
         }
 
-        * { 
-            box-sizing: border-box; 
-            margin: 0; 
+        * {
+            box-sizing: border-box;
+            margin: 0;
             padding: 0;
             scrollbar-width: thin;
             scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
         }
-        
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
@@ -44,17 +45,17 @@
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background-color: var(--bg-body);
-            background-image: 
+            background-image:
                 radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 40%),
                 radial-gradient(circle at 85% 100%, rgba(6, 182, 212, 0.12) 0px, transparent 40%);
             color: var(--text-main);
             height: 100vh;
-            height: 100dvh; 
+            height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px; 
-            overflow: hidden; 
+            padding: 24px;
+            overflow: hidden;
         }
 
         input, textarea, button {
@@ -71,15 +72,15 @@
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border: 1px solid var(--border-color);
-            border-top: 1px solid rgba(255,255,255,0.15); 
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 20px;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 28px; 
+            gap: 28px;
             padding: 24px;
             height: 100%;
-            max-height: 880px; 
+            max-height: 880px;
         }
 
         .col {
@@ -87,14 +88,14 @@
             flex-direction: column;
             gap: 14px;
             height: 100%;
-            overflow: hidden; 
+            overflow: hidden;
         }
 
         .header-tools {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-shrink: 0; 
+            flex-shrink: 0;
             padding: 0 4px;
         }
 
@@ -160,84 +161,90 @@
             font-size: 12px;
             font-family: 'Fira Code', monospace;
             transition: all 0.2s ease;
-            
-            flex: 1; 
-            min-height: 0; 
-            overflow-y: auto; 
-            resize: none; 
+
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            resize: none;
             line-height: 1.6;
-            white-space: pre-wrap; 
-            word-break: break-all; 
-            overflow-wrap: anywhere; 
+            white-space: pre-wrap;
+            word-break: break-all;
+            overflow-wrap: anywhere;
         }
 
         .btn {
-            padding: 14px; 
+            padding: 14px;
             background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-            color: #fff; 
-            border: none; 
-            border-radius: 10px; 
+            color: #fff;
+            border: none;
+            border-radius: 10px;
             font-size: 14px;
-            font-weight: 600; 
+            font-weight: 600;
             letter-spacing: 0.5px;
-            cursor: pointer; 
+            cursor: pointer;
             transition: all 0.3s ease;
-            display: flex; align-items: center; justify-content: center; gap: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             flex-shrink: 0;
             box-shadow: 0 10px 20px -10px rgba(6, 182, 212, 0.5);
         }
-        .btn:hover { 
+
+        .btn:hover {
             box-shadow: 0 15px 25px -10px rgba(6, 182, 212, 0.7);
             filter: brightness(1.1);
-            transform: translateY(-2px); 
+            transform: translateY(-2px);
         }
+
         .btn:active { transform: translateY(1px); }
-        .btn:disabled { 
-            background: #27272a; 
-            color: #52525b; 
+
+        .btn:disabled {
+            background: #27272a;
+            color: #52525b;
             box-shadow: none;
-            cursor: not-allowed; 
-            transform: none; 
+            cursor: not-allowed;
+            transform: none;
         }
 
         .code-window {
-            background: var(--bg-terminal); 
+            background: var(--bg-terminal);
             border: 1px solid var(--border-color);
-            border-radius: 12px; 
-            display: flex; flex-direction: column;
-            overflow: hidden; 
-            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
         }
-        
-        .preview-window { flex: 0 0 35%; } 
-        .response-window { flex: 1; min-height: 0; } 
+
+        .preview-window { flex: 0 0 35%; }
+        .response-window { flex: 1; min-height: 0; }
 
         .window-header {
-            background: rgba(255,255,255,0.02); 
+            background: rgba(255, 255, 255, 0.02);
             padding: 10px 16px;
-            border-bottom: 1px solid var(--border-color); 
+            border-bottom: 1px solid var(--border-color);
             display: flex;
-            justify-content: space-between; /* Đẩy nội dung ra 2 bên */
-            align-items: center; 
+            justify-content: space-between;
+            align-items: center;
             font-size: 12px;
             flex-shrink: 0;
         }
-        
+
         .window-header-left {
             display: flex;
             align-items: center;
             gap: 10px;
-            font-weight: 500; 
+            font-weight: 500;
             color: var(--text-muted);
         }
 
         .dots { display: flex; gap: 6px; }
         .dot { width: 10px; height: 10px; border-radius: 50%; }
-        .dot-red { background: #ff5f56; box-shadow: 0 0 4px #ff5f56; } 
-        .dot-yellow { background: #ffbd2e; box-shadow: 0 0 4px #ffbd2e; } 
+        .dot-red { background: #ff5f56; box-shadow: 0 0 4px #ff5f56; }
+        .dot-yellow { background: #ffbd2e; box-shadow: 0 0 4px #ffbd2e; }
         .dot-green { background: #27c93f; box-shadow: 0 0 4px #27c93f; }
 
-        /* CSS NÚT COPY */
         .copy-btn {
             background: none;
             border: none;
@@ -250,16 +257,24 @@
             justify-content: center;
             transition: all 0.2s ease;
         }
+
         .copy-btn:hover {
             color: var(--text-main);
             background: rgba(255, 255, 255, 0.1);
         }
 
         pre {
-            padding: 14px 16px; margin: 0; font-family: 'Fira Code', monospace;
-            font-size: 12px; 
-            flex: 1; min-height: 0; overflow-y: auto; 
-            white-space: pre-wrap; word-wrap: break-word; word-break: break-word; overflow-wrap: anywhere;
+            padding: 14px 16px;
+            margin: 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: anywhere;
             line-height: 1.6;
         }
 
@@ -268,68 +283,143 @@
 
         /* MODAL */
         .modal-overlay {
-            position: fixed; inset: 0; 
-            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-            display: none; align-items: center; justify-content: center; z-index: 1000;
-            opacity: 0; transition: opacity 0.3s ease;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
             padding: 20px;
         }
+
         .modal-overlay.active { display: flex; opacity: 1; }
+
         .modal-content {
-            background: #18181b; 
-            border: 1px solid var(--border-highlight); 
+            background: var(--bg-modal);
+            border: 1px solid var(--border-highlight);
             border-radius: 16px;
-            width: 100%; max-width: 480px; padding: 24px; 
-            box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-            transform: translateY(20px) scale(0.95); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            width: 100%;
+            max-width: 520px;
+            padding: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
+
         .modal-overlay.active .modal-content { transform: translateY(0) scale(1); }
-        
+
         .modal-header {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 20px; color: var(--text-main); font-weight: 600; font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 15px;
         }
+
         .close-modal {
-            background: none; border: none; color: var(--text-muted); font-size: 24px;
-            cursor: pointer; transition: color 0.2s ease; line-height: 1;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            line-height: 1;
         }
+
         .close-modal:hover { color: var(--error); }
 
+        /* DANH SÁCH LỊCH SỬ */
         .history-list {
-            max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
-            padding-right: 6px;
+            max-height: 420px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 4px;
         }
+
         .history-item {
-            background: var(--bg-input); border: 1px solid var(--border-color);
-            border-radius: 8px; padding: 14px; font-family: 'Fira Code', monospace;
-            font-size: 12px; color: var(--text-main); cursor: pointer; transition: all 0.2s ease;
-            white-space: pre-wrap; word-wrap: break-word; 
-            max-height: 200px; overflow-y: auto; 
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
-        .history-item:hover { 
-            background: rgba(99, 102, 241, 0.15); 
-            border-color: rgba(99, 102, 241, 0.6); 
+
+        .history-item:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.6);
         }
-        .empty-history { text-align: center; color: var(--text-muted); font-size: 13px; padding: 30px 0; }
+
+        .history-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .history-badge {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-family: 'Fira Code', monospace;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .history-code {
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: var(--text-main);
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 120px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+
+        .empty-history {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            padding: 36px 0;
+        }
 
         @media screen and (max-width: 900px) {
-            body { 
-                height: auto; 
-                min-height: 100dvh; 
-                overflow-y: auto; 
-                align-items: flex-start; 
+            body {
+                height: auto;
+                min-height: 100dvh;
+                overflow-y: auto;
+                align-items: flex-start;
                 padding: 12px;
             }
-            .container { 
-                display: flex; 
+            .container {
+                display: flex;
                 flex-direction: column;
-                gap: 20px; 
+                gap: 20px;
                 padding: 16px;
-                height: auto; 
+                height: auto;
                 max-height: none;
                 border-radius: 16px;
             }
-            .col { height: auto; overflow: visible; gap: 14px;}
+            .col { height: auto; overflow: visible; gap: 14px; }
             input[type="text"], textarea { font-size: 13px; }
             textarea { height: 280px; flex: none; }
             .preview-window { height: 220px; flex: none; }
@@ -363,9 +453,9 @@
             <div class="modal-header">
                 <span style="display: flex; align-items: center; gap: 8px;">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 20px; height: 20px; color: var(--accent);">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
                     </svg>
-                    Lịch sử Dữ liệu (20 Mới nhất)
+                    Danh sách Lịch sử (20 Mới nhất)
                 </span>
                 <button class="close-modal" id="closeHistoryBtn">&times;</button>
             </div>
@@ -380,8 +470,10 @@
             <div class="header-tools">
                 <label for="rawJson">Dữ liệu Payload</label>
                 <div class="icon-btn-group">
-                    <button class="icon-btn" id="openHistoryBtn" title="Xem lịch sử">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                    <button class="icon-btn" id="openHistoryBtn" title="Danh sách lịch sử">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 16px; height: 16px;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                        </svg>
                     </button>
                     <button class="icon-btn" id="openSettingsBtn" title="Cấu hình API">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" /></svg>
@@ -401,7 +493,7 @@
 
         <!-- CỘT HIỂN THỊ -->
         <div class="col col-right">
-            
+
             <!-- PAYLOAD PREVIEW -->
             <div class="code-window preview-window">
                 <div class="window-header">
@@ -413,7 +505,6 @@
                         </div>
                         Payload Preview
                     </div>
-                    <!-- NÚT COPY -->
                     <button class="copy-btn" title="Sao chép" onclick="copyToClipboard('jsonPreview', this)">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" /></svg>
                     </button>
@@ -432,14 +523,13 @@
                         </div>
                         Response Output
                     </div>
-                    <!-- NÚT COPY -->
                     <button class="copy-btn" title="Sao chép" onclick="copyToClipboard('responseBox', this)">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" /></svg>
                     </button>
                 </div>
                 <pre id="responseBox">Đang chờ gửi request...</pre>
             </div>
-            
+
         </div>
     </div>
 
@@ -450,42 +540,48 @@
         var sendBtn = document.getElementById('sendBtn');
         var webhookUrlInput = document.getElementById('webhookUrl');
         var responseBox = document.getElementById('responseBox');
-        
+
         var settingsModal = document.getElementById('settingsModal');
         var historyModal = document.getElementById('historyModal');
         var historyListContainer = document.getElementById('historyListContainer');
-        
+
         var jsonHistory = [];
 
-        // SVG Icons dùng cho nút Copy
         const iconCopy = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" /></svg>`;
         const iconCheck = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 16px; height: 16px; color: var(--success);"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
 
         function safeSetStorage(key, value) {
-            try { localStorage.setItem(key, value); } catch(e) {}
+            try { localStorage.setItem(key, value); } catch (e) {}
         }
+
         function safeGetStorage(key) {
-            try { return localStorage.getItem(key); } catch(e) { return null; }
+            try { return localStorage.getItem(key); } catch (e) { return null; }
         }
 
         window.onload = function() {
             var savedUrl = safeGetStorage('gas_webhook_url');
             var savedJson = safeGetStorage('gas_raw_json');
             var savedHistory = safeGetStorage('gas_raw_history');
-            
+
             if (savedUrl) webhookUrlInput.value = savedUrl;
             if (savedJson !== null) rawJsonInput.value = savedJson;
             if (savedHistory) {
-                try { jsonHistory = JSON.parse(savedHistory); } catch (e) { jsonHistory = []; }
+                try {
+                    var parsed = JSON.parse(savedHistory);
+                    jsonHistory = Array.isArray(parsed) ? parsed.map(function(item) {
+                        return typeof item === 'string' ? item : (item && typeof item.payload === 'string' ? item.payload : '');
+                    }).filter(Boolean) : [];
+                } catch (e) {
+                    jsonHistory = [];
+                }
             }
-            
+
             handleValidate();
         };
 
-        // Hàm xử lý copy
         function copyToClipboard(elementId, btnElement) {
             var contentToCopy = document.getElementById(elementId).innerText;
-            if(!contentToCopy.trim() || contentToCopy === "Đang chờ gửi request...") return;
+            if (!contentToCopy.trim() || contentToCopy === "Đang chờ gửi request...") return;
 
             navigator.clipboard.writeText(contentToCopy).then(function() {
                 btnElement.innerHTML = iconCheck;
@@ -510,32 +606,64 @@
         };
         document.getElementById('closeHistoryBtn').onclick = () => historyModal.classList.remove('active');
 
+        function extractHistoryBadge(itemText) {
+            try {
+                var obj = JSON.parse(itemText);
+                if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+                    var parts = [obj.sheet, obj.action].filter(Boolean);
+                    return parts.length ? parts.join(' · ') : 'JSON';
+                }
+                if (Array.isArray(obj)) return 'ARRAY (' + obj.length + ')';
+            } catch (e) {}
+            return 'RAW';
+        }
+
         function renderHistory() {
             historyListContainer.innerHTML = '';
             if (jsonHistory.length === 0) {
                 historyListContainer.innerHTML = '<div class="empty-history">Chưa có dữ liệu lịch sử nào.</div>';
                 return;
             }
-            
-            jsonHistory.forEach((itemText) => {
-                let div = document.createElement('div');
-                div.className = 'history-item';
-                div.textContent = itemText;
-                div.onclick = () => {
+
+            jsonHistory.forEach(function(itemText, idx) {
+                var card = document.createElement('div');
+                card.className = 'history-item';
+
+                var meta = document.createElement('div');
+                meta.className = 'history-meta';
+
+                var indexEl = document.createElement('span');
+                indexEl.textContent = '#' + (idx + 1);
+
+                var badge = document.createElement('span');
+                badge.className = 'history-badge';
+                badge.textContent = extractHistoryBadge(itemText);
+
+                var code = document.createElement('div');
+                code.className = 'history-code';
+                code.textContent = itemText;
+
+                meta.appendChild(indexEl);
+                meta.appendChild(badge);
+                card.appendChild(meta);
+                card.appendChild(code);
+
+                card.onclick = function() {
                     rawJsonInput.value = itemText;
                     handleValidate();
                     historyModal.classList.remove('active');
                 };
-                historyListContainer.appendChild(div);
+
+                historyListContainer.appendChild(card);
             });
         }
 
         function saveToHistory(payloadString) {
             if (!payloadString.trim()) return;
             if (jsonHistory.length > 0 && jsonHistory[0] === payloadString) return;
-            
-            jsonHistory.unshift(payloadString); 
-            if (jsonHistory.length > 20) jsonHistory.pop(); 
+
+            jsonHistory.unshift(payloadString);
+            if (jsonHistory.length > 20) jsonHistory.pop();
             safeSetStorage('gas_raw_history', JSON.stringify(jsonHistory));
         }
 
@@ -551,7 +679,7 @@
         function handleValidate() {
             var text = rawJsonInput.value;
             safeSetStorage('gas_raw_json', text);
-            sendBtn.disabled = false; 
+            sendBtn.disabled = false;
 
             if (!text.trim()) {
                 jsonPreview.textContent = "Chờ nhập dữ liệu...";
@@ -560,7 +688,7 @@
             }
 
             try {
-                let parsedPayload = JSON.parse(text);
+                var parsedPayload = JSON.parse(text);
                 jsonPreview.textContent = JSON.stringify(parsedPayload, null, 4);
                 jsonPreview.style.color = "var(--warning)";
             } catch (err) {
@@ -573,14 +701,14 @@
 
         sendBtn.onclick = function() {
             var url = webhookUrlInput.value.trim();
-            var payloadToSend = rawJsonInput.value; 
+            var payloadToSend = rawJsonInput.value;
 
             responseBox.style.color = "var(--text-main)";
 
             if (!url) {
                 responseBox.style.color = "var(--error)";
                 responseBox.textContent = "Lỗi: Vui lòng cấu hình Webhook URL trong mục Cài đặt (⚙️)!";
-                settingsModal.classList.add('active'); 
+                settingsModal.classList.add('active');
                 return;
             }
 
@@ -592,17 +720,17 @@
                 method: 'POST',
                 redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: payloadToSend 
+                body: payloadToSend
             })
             .then(async function(response) {
-                let isHttpError = !response.ok;
-                let resultText = await response.text();
-                let isAppError = false;
+                var isHttpError = !response.ok;
+                var resultText = await response.text();
+                var isAppError = false;
 
                 if (!resultText && !response.ok) {
-                    resultText = `[HTTP Error ${response.status}: ${response.statusText}]`;
+                    resultText = "[HTTP Error " + response.status + ": " + response.statusText + "]";
                 } else if (!resultText) {
-                    resultText = `[Thành công nhưng Server không trả về dữ liệu]`;
+                    resultText = "[Thành công nhưng Server không trả về dữ liệu]";
                 }
 
                 try {
@@ -617,14 +745,14 @@
                         isAppError = true;
                     }
                 }
-                
+
                 if (isHttpError || isAppError) {
                     responseBox.style.color = "var(--error)";
                 } else {
                     responseBox.style.color = "var(--success)";
                 }
 
-                saveToHistory(payloadToSend); 
+                saveToHistory(payloadToSend);
                 resetSendBtn();
             })
             .catch(function(error) {
