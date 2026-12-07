@@ -2,300 +2,679 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    
-    <!-- Khai báo PWA và Icon -->
-    <meta name="theme-color" content="#0084ff">
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/svg+xml" href="icon.svg">
-    <link rel="apple-touch-icon" href="icon.svg">
-    
-    <title>Bot chat</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>Webhook Tester Studio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --primary: #0084ff;
-            --primary-hover: #006dd6;
-            --bg-gradient: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
-            --chat-bg: #ffffff;
-            --text-main: #1f2937;
-            --text-secondary: #4b5563;
-            --border-color: #e5e7eb;
-            --code-bg: #1e293b;
-            --code-text: #e2e8f0;
-            --radius-lg: 12px;
-            --radius-md: 8px;
+            --bg-body: #09090b;
+            --bg-glass: rgba(24, 24, 27, 0.72);
+            --bg-input: rgba(0, 0, 0, 0.45);
+            --bg-terminal: #000000;
+
+            --border-color: rgba(255, 255, 255, 0.1);
+            --border-highlight: rgba(255, 255, 255, 0.2);
+            --text-main: #f8fafc;
+            --text-muted: #a1a1aa;
+
+            --primary: #6366f1;
+            --accent: #06b6d4;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --error: #f87171;
+
+            --fs-label: clamp(11px, 0.72vw, 12px);
+            --fs-code: clamp(10.5px, 0.68vw, 11.5px);
+            --fs-btn: clamp(11.5px, 0.75vw, 12.5px);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        html, body { width: 100%; height: 100%; overflow: hidden; position: fixed; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+
+        html {
+            width: 100%;
+            height: 100%;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
         body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg-gradient); color: var(--text-main);
-            display: flex; justify-content: center; align-items: center;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            background-image:
+                radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 40%),
+                radial-gradient(circle at 85% 100%, rgba(6, 182, 212, 0.12) 0px, transparent 40%);
+            color: var(--text-main);
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
         }
-        .chat-container {
-            width: 100%; height: 100%; max-width: 750px; max-height: 100vh;
-            background-color: var(--chat-bg); display: flex; flex-direction: column; position: relative;
-        }
-        @media (min-width: 768px) {
-            .chat-container { height: 100%; max-height: 850px; border-radius: var(--radius-lg); box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.1); }
-            body { padding: 12px; }
-        }
-        .header {
-            padding: 12px 16px; background-color: #ffffff; border-bottom: 1px solid var(--border-color);
-            display: flex; align-items: center; flex-shrink: 0;
-        }
-        .header-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .header-title::before { content: ''; display: inline-block; width: 8px; height: 8px; background-color: #22c55e; border-radius: 50%; }
-        
-        /* CSS Nút cài đặt PWA */
-        .install-btn {
-            display: none; margin-left: auto; padding: 6px 12px;
-            background: #f3f4f6; color: var(--primary); border: 1px solid var(--border-color);
-            border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s;
-        }
-        .install-btn:hover { background: #e5e7eb; }
 
-        .chat-window { flex: 1; padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background-color: #fafafa; }
-        .message { max-width: 90%; padding: 10px 12px; border-radius: 12px; line-height: 1.5; font-size: 13px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-        .msg-text { word-wrap: break-word; white-space: pre-wrap; }
-        .message.user { align-self: flex-end; background-color: var(--primary); color: white; border-bottom-right-radius: 4px; }
-        .message.bot { align-self: flex-start; background-color: #e5e7eb; color: var(--text-main); border-bottom-left-radius: 4px; }
-        .message.error { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-        
-        .copy-btn { align-self: flex-end; background: rgba(0, 0, 0, 0.05); border: none; border-radius: 6px; padding: 4px; cursor: pointer; color: inherit; display: flex; align-items: center; justify-content: center; transition: 0.2s; width: 26px; height: 26px; }
-        .message.user .copy-btn { background: rgba(255, 255, 255, 0.2); color: white; }
-        .message.bot .copy-btn { background: rgba(0, 0, 0, 0.08); color: var(--text-secondary); }
-        
-        .history-dropdown { position: absolute; bottom: 60px; left: 10px; right: 50px; max-height: 200px; background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 8px 20px -4px rgba(0,0,0,0.15); overflow-y: auto; display: none; z-index: 100; padding: 8px; }
-        .history-dropdown-header { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
-        .history-item { padding: 8px 10px; background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 8px; margin-bottom: 6px; font-size: 13px; cursor: pointer; word-break: break-all; }
-        
-        .input-area { padding: 10px 14px; background-color: #ffffff; border-top: 1px solid var(--border-color); display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0; position: relative; }
-        .input-area textarea { flex: 1; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 20px; outline: none; resize: none; font-size: 14px; max-height: 100px; overflow-y: auto; line-height: 1.4; background-color: #f9fafb; transition: border-color 0.2s; }
-        .icon-action-btn { background: #f3f4f6; border: 1px solid var(--border-color); border-radius: 50%; width: 38px; height: 38px; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-shrink: 0; font-size: 16px; transition: background 0.2s; }
-        .input-area button.send-btn { background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 38px; height: 38px; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
-        .input-area button.send-btn svg { width: 16px; height: 16px; fill: white; }
+        input, textarea, button {
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .container {
+            width: 100%;
+            max-width: none;
+            height: 100%;
+            max-height: none;
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: none;
+            border-radius: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: clamp(8px, 1vw, 14px);
+            padding:
+                max(8px, env(safe-area-inset-top))
+                max(8px, env(safe-area-inset-right))
+                max(8px, env(safe-area-inset-bottom))
+                max(8px, env(safe-area-inset-left));
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 0.9vw, 12px);
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .header-tools {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            padding: 0 2px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: var(--fs-label);
+            color: #e2e8f0;
+            letter-spacing: 0.2px;
+        }
+
+        .icon-btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            border-radius: 8px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: max(16px, var(--fs-code));
+            font-family: 'Fira Code', monospace;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: var(--fs-code);
+            font-family: 'Fira Code', monospace;
+            transition: all 0.2s ease;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            resize: none;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        .btn {
+            padding: 10px 12px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: var(--fs-btn);
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn:hover { filter: brightness(1.08); }
+        .btn:active { transform: translateY(1px); }
+        .btn:disabled {
+            background: #27272a;
+            color: #52525b;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .code-window {
+            background: var(--bg-terminal);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .preview-window { flex: 0 0 36%; }
+        .response-window { flex: 1; min-height: 0; }
+
+        .window-header {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 7px 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--fs-label);
+            flex-shrink: 0;
+        }
+
+        .window-header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .dots { display: flex; gap: 5px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 3px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        pre {
+            padding: 10px 12px;
+            margin: 0;
+            font-family: 'Fira Code', monospace;
+            font-size: var(--fs-code);
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+        }
+
+        #jsonPreview { color: var(--warning); }
+        #responseBox { color: var(--success); }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            padding: 12px;
+        }
+
+        .modal-overlay.active { display: flex; opacity: 1; }
+
+        .modal-content {
+            background: #18181b;
+            border: 1px solid var(--border-highlight);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 520px;
+            padding: 16px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            transform: translateY(14px) scale(0.97);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-overlay.active .modal-content { transform: translateY(0) scale(1); }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: var(--fs-btn);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close-modal:hover { color: var(--error); }
+
+        .history-list {
+            max-height: 60dvh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .history-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            font-family: 'Fira Code', monospace;
+            font-size: var(--fs-code);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .history-item:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.6);
+        }
+
+        .empty-history {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: var(--fs-label);
+            padding: 24px 0;
+        }
+
+        @media screen and (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: minmax(0, 42%) minmax(0, 58%);
+            }
+            .col {
+                height: 100%;
+                min-height: 0;
+                overflow: hidden;
+            }
+            .preview-window { flex: 0 0 38%; }
+            .response-window { flex: 1; min-height: 0; }
+        }
     </style>
 </head>
 <body>
 
-    <div class="chat-container">
-        <div class="history-dropdown" id="historyDropdown">
-            <div class="history-dropdown-header">
-                <span>Chọn mẫu tin nhắn:</span>
-                <span style="cursor:pointer; color: #dc2626; font-weight: 500; font-size: 14px" onclick="toggleHistoryMenu()">✕</span>
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span style="display: flex; align-items: center; gap: 8px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 18px; height: 18px; color: var(--primary);">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" />
+                    </svg>
+                    Cấu hình Webhook
+                </span>
+                <button class="close-modal" id="closeSettingsBtn">&times;</button>
             </div>
-            <div id="historyListContainer"></div>
+            <label for="webhookUrl" style="display:block; margin-bottom:8px; color: var(--text-muted);">Đường dẫn Apps Script (Web URL)</label>
+            <input type="text" id="webhookUrl" placeholder="https://script.google.com/macros/s/.../exec">
+            <button id="saveSettingsBtn" class="btn" style="margin-top: 14px; width: 100%;">Lưu Cấu Hình</button>
         </div>
+    </div>
 
-        <div class="header">
-            <span class="header-title">Bot chat</span>
-            <!-- Nút cài đặt sẽ tự động hiện khi dùng Chrome/Android hoặc trình duyệt tương thích -->
-            <button id="installAppBtn" class="install-btn">⬇️ Cài đặt App</button>
+    <div id="historyModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span style="display: flex; align-items: center; gap: 8px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 18px; height: 18px; color: var(--accent);">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                    Lịch sử Dữ liệu (20 Mới nhất)
+                </span>
+                <button class="close-modal" id="closeHistoryBtn">&times;</button>
+            </div>
+            <div class="history-list" id="historyListContainer"></div>
         </div>
+    </div>
 
-        <div class="chat-window" id="chatWindow"></div>
+    <div class="container">
+        <div class="col col-left">
+            <div class="header-tools">
+                <label for="rawJson">Dữ liệu Payload</label>
+                <div class="icon-btn-group">
+                    <button class="icon-btn" id="openHistoryBtn" title="Xem lịch sử">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                    </button>
+                    <button class="icon-btn" id="openSettingsBtn" title="Cấu hình API">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46" /></svg>
+                    </button>
+                </div>
+            </div>
 
-        <div class="input-area">
-            <button class="icon-action-btn" onclick="toggleHistoryMenu()">📂</button>
-            <textarea id="messageInput" placeholder="Nhập nội dung tin nhắn..." rows="1" oninput="autoResizeTextarea(this)"></textarea>
-            <button class="send-btn" onclick="sendMessage()">
-                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+            <textarea id="rawJson" placeholder='{&#10;  "sheet": "Thanh toán",&#10;  "action": "add",&#10;  "amount": "500000"&#10;}'></textarea>
+
+            <button id="sendBtn" class="btn">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px; height:16px;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" />
+                </svg>
+                GỬI DỮ LIỆU TỚI SERVER
             </button>
+        </div>
+
+        <div class="col col-right">
+            <div class="code-window preview-window">
+                <div class="window-header">
+                    <div class="window-header-left">
+                        <div class="dots">
+                            <div class="dot dot-red"></div>
+                            <div class="dot dot-yellow"></div>
+                            <div class="dot dot-green"></div>
+                        </div>
+                        Payload Preview
+                    </div>
+                    <button class="copy-btn" title="Sao chép" onclick="copyToClipboard('jsonPreview', this)">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" /></svg>
+                    </button>
+                </div>
+                <pre id="jsonPreview"></pre>
+            </div>
+
+            <div class="code-window response-window">
+                <div class="window-header">
+                    <div class="window-header-left">
+                        <div class="dots">
+                            <div class="dot dot-red"></div>
+                            <div class="dot dot-yellow"></div>
+                            <div class="dot dot-green"></div>
+                        </div>
+                        Response Output
+                    </div>
+                    <button class="copy-btn" title="Sao chép" onclick="copyToClipboard('responseBox', this)">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" /></svg>
+                    </button>
+                </div>
+                <pre id="responseBox">Đang chờ gửi request...</pre>
+            </div>
         </div>
     </div>
 
     <script>
-        const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzbdJVo2CfRJI7SXcL8IVpX91CBKWvORflpjN3fHpx5miz6-AlB-QtW9otD1SVXBK-YjQ/exec";
-        const STORAGE_TTL = 3 * 60 * 1000; // Thời gian lưu trữ: 3 phút (180.000 ms)
-        const KEY_HISTORY = 'chatHistoryTextV2';
-        const KEY_SENT = 'sentMessagesListTextV2';
-        const KEY_EXPIRY = 'chatStorageExpiryV2';
+        var rawJsonInput = document.getElementById('rawJson');
+        var jsonPreview = document.getElementById('jsonPreview');
+        var sendBtn = document.getElementById('sendBtn');
+        var webhookUrlInput = document.getElementById('webhookUrl');
+        var responseBox = document.getElementById('responseBox');
 
-        const chatWindow = document.getElementById('chatWindow');
-        const messageInput = document.getElementById('messageInput');
-        const historyDropdown = document.getElementById('historyDropdown');
-        const historyListContainer = document.getElementById('historyListContainer');
-        
-        let chatHistory = [];
-        let sentMessagesList = [];
-        let autoClearTimer = null;
+        var settingsModal = document.getElementById('settingsModal');
+        var historyModal = document.getElementById('historyModal');
+        var historyListContainer = document.getElementById('historyListContainer');
 
-        // Xóa dữ liệu khi hết hạn 3 phút
-        function clearStoredData() {
-            localStorage.removeItem(KEY_HISTORY);
-            localStorage.removeItem(KEY_SENT);
-            localStorage.removeItem(KEY_EXPIRY);
-            chatHistory = [];
-            sentMessagesList = [];
-            chatWindow.innerHTML = '';
-            appendMessage('bot', 'Hệ thống đã sẵn sàng.');
-            if (historyDropdown.style.display === 'block') {
-                renderHistoryDropdownList();
-            }
+        var jsonHistory = [];
+
+        const iconCopy = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 15px; height: 15px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" /></svg>`;
+        const iconCheck = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 15px; height: 15px; color: var(--success);"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>`;
+
+        function safeSetStorage(key, value) {
+            try { localStorage.setItem(key, value); } catch(e) {}
         }
-
-        // Hẹn giờ tự động xóa khi người dùng vẫn đang mở trang
-        function scheduleAutoClear(delayMs) {
-            if (autoClearTimer) clearTimeout(autoClearTimer);
-            autoClearTimer = setTimeout(() => {
-                clearStoredData();
-            }, delayMs);
+        function safeGetStorage(key) {
+            try { return localStorage.getItem(key); } catch(e) { return null; }
         }
 
         window.onload = function() {
-            const expiryTime = Number(localStorage.getItem(KEY_EXPIRY));
-            const now = Date.now();
+            var savedUrl = safeGetStorage('gas_webhook_url');
+            var savedJson = safeGetStorage('gas_raw_json');
+            var savedHistory = safeGetStorage('gas_raw_history');
 
-            // Kiểm tra còn trong hạn 3 phút hay không
-            if (expiryTime && now < expiryTime) {
-                const savedHistory = localStorage.getItem(KEY_HISTORY);
-                if (savedHistory) {
-                    try {
-                        chatHistory = JSON.parse(savedHistory);
-                        renderHistory();
-                    } catch (e) {
-                        chatHistory = [];
-                        appendMessage('bot', 'Hệ thống đã sẵn sàng.');
-                    }
-                } else {
-                    appendMessage('bot', 'Hệ thống đã sẵn sàng.');
-                }
-
-                const savedSent = localStorage.getItem(KEY_SENT);
-                if (savedSent) {
-                    try { sentMessagesList = JSON.parse(savedSent); } catch (e) { sentMessagesList = []; }
-                }
-
-                // Hẹn giờ xóa theo thời gian còn lại
-                scheduleAutoClear(expiryTime - now);
-            } else {
-                // Hết hạn hoặc lần đầu truy cập
-                clearStoredData();
+            if (savedUrl) webhookUrlInput.value = savedUrl;
+            if (savedJson !== null) rawJsonInput.value = savedJson;
+            if (savedHistory) {
+                try { jsonHistory = JSON.parse(savedHistory); } catch (e) { jsonHistory = []; }
             }
+
+            handleValidate();
         };
 
-        function saveHistory() { 
-            localStorage.setItem(KEY_HISTORY, JSON.stringify(chatHistory)); 
-            localStorage.setItem(KEY_SENT, JSON.stringify(sentMessagesList));
-            localStorage.setItem(KEY_EXPIRY, String(Date.now() + STORAGE_TTL));
-            scheduleAutoClear(STORAGE_TTL);
-        }
+        function copyToClipboard(elementId, btnElement) {
+            var contentToCopy = document.getElementById(elementId).innerText;
+            if (!contentToCopy.trim() || contentToCopy === "Đang chờ gửi request...") return;
 
-        function toggleHistoryMenu() {
-            if (historyDropdown.style.display === 'block') { historyDropdown.style.display = 'none'; } 
-            else { renderHistoryDropdownList(); historyDropdown.style.display = 'block'; }
-        }
-
-        function renderHistoryDropdownList() {
-            historyListContainer.innerHTML = '';
-            if (sentMessagesList.length === 0) {
-                historyListContainer.innerHTML = '<div style="padding: 10px; color: #6b7280; font-size: 13px; text-align: center;">Chưa có mẫu tin nhắn.</div>'; return;
-            }
-            const recentMsgs = [...sentMessagesList].reverse();
-            recentMsgs.forEach(msg => {
-                const item = document.createElement('div');
-                item.className = 'history-item'; item.textContent = msg;
-                item.onclick = () => { messageInput.value = msg; autoResizeTextarea(messageInput); historyDropdown.style.display = 'none'; messageInput.focus(); };
-                historyListContainer.appendChild(item);
+            navigator.clipboard.writeText(contentToCopy).then(function() {
+                btnElement.innerHTML = iconCheck;
+                setTimeout(function() {
+                    btnElement.innerHTML = iconCopy;
+                }, 2000);
+            }).catch(function(err) {
+                alert("Không thể sao chép: " + err);
             });
         }
 
-        function autoResizeTextarea(textarea) {
-            textarea.style.height = 'auto';
-            textarea.style.height = Math.min(textarea.scrollHeight, 100) + 'px';
+        document.getElementById('openSettingsBtn').onclick = () => settingsModal.classList.add('active');
+        document.getElementById('closeSettingsBtn').onclick = () => settingsModal.classList.remove('active');
+        document.getElementById('saveSettingsBtn').onclick = () => {
+            safeSetStorage('gas_webhook_url', webhookUrlInput.value);
+            settingsModal.classList.remove('active');
+        };
+
+        document.getElementById('openHistoryBtn').onclick = () => {
+            renderHistory();
+            historyModal.classList.add('active');
+        };
+        document.getElementById('closeHistoryBtn').onclick = () => historyModal.classList.remove('active');
+
+        function renderHistory() {
+            historyListContainer.innerHTML = '';
+            if (jsonHistory.length === 0) {
+                historyListContainer.innerHTML = '<div class="empty-history">Chưa có dữ liệu lịch sử nào.</div>';
+                return;
+            }
+
+            jsonHistory.forEach((itemText) => {
+                let div = document.createElement('div');
+                div.className = 'history-item';
+                div.textContent = itemText;
+                div.onclick = () => {
+                    rawJsonInput.value = itemText;
+                    handleValidate();
+                    historyModal.classList.remove('active');
+                };
+                historyListContainer.appendChild(div);
+            });
         }
 
-        function appendMessage(sender, text, isError = false) {
-            const msgDiv = document.createElement('div');
-            msgDiv.className = `message ${sender} ${isError ? 'error' : ''}`;
-            
-            const textDiv = document.createElement('div');
-            textDiv.className = 'msg-text'; textDiv.textContent = text; msgDiv.appendChild(textDiv);
+        function saveToHistory(payloadString) {
+            if (!payloadString.trim()) return;
+            if (jsonHistory.length > 0 && jsonHistory[0] === payloadString) return;
 
-            const copyBtn = document.createElement('button');
-            copyBtn.className = 'copy-btn'; copyBtn.title = 'Sao chép';
-            const iconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
-            copyBtn.innerHTML = iconSvg;
-            
-            copyBtn.onclick = function() {
-                navigator.clipboard.writeText(text).then(() => {
-                    copyBtn.innerHTML = `✅`; setTimeout(() => { copyBtn.innerHTML = iconSvg; }, 2000);
-                }).catch(err => alert('Lỗi sao chép: ' + err));
-            };
-            msgDiv.appendChild(copyBtn);
-            chatWindow.appendChild(msgDiv);
-            chatWindow.scrollTop = chatWindow.scrollHeight;
+            jsonHistory.unshift(payloadString);
+            if (jsonHistory.length > 20) jsonHistory.pop();
+            safeSetStorage('gas_raw_history', JSON.stringify(jsonHistory));
         }
 
-        function renderHistory() { chatWindow.innerHTML = ''; chatHistory.forEach(msg => appendMessage(msg.sender, msg.text, msg.isError)); }
+        window.onclick = function(event) {
+            if (event.target == settingsModal) settingsModal.classList.remove('active');
+            if (event.target == historyModal) historyModal.classList.remove('active');
+        };
 
-        messageInput.addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+        webhookUrlInput.oninput = function() {
+            safeSetStorage('gas_webhook_url', webhookUrlInput.value);
+        };
 
-        async function sendMessage() {
-            let rawText = messageInput.value.trim();
-            if (!rawText) return;
-            historyDropdown.style.display = 'none';
-            let payloadToSend = rawText;
+        function handleValidate() {
+            var text = rawJsonInput.value;
+            safeSetStorage('gas_raw_json', text);
+            sendBtn.disabled = false;
 
-            if (!sentMessagesList.includes(payloadToSend)) sentMessagesList.push(payloadToSend);
-
-            appendMessage('user', payloadToSend);
-            chatHistory.push({ sender: 'user', text: payloadToSend });
-            messageInput.value = ''; messageInput.style.height = 'auto';
-            saveHistory(); chatWindow.scrollTop = chatWindow.scrollHeight;
+            if (!text.trim()) {
+                jsonPreview.textContent = "Chờ nhập dữ liệu...";
+                jsonPreview.style.color = "var(--text-muted)";
+                return;
+            }
 
             try {
-                const response = await fetch(WEBHOOK_URL, {
-                    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payloadToSend
-                });
-                const responseText = await response.text();
-                appendMessage('bot', responseText);
-                chatHistory.push({ sender: 'bot', text: responseText });
-            } catch (error) {
-                const errorMsg = `Lỗi kết nối: ${error.message}`;
-                appendMessage('bot', errorMsg, true);
-                chatHistory.push({ sender: 'bot', text: errorMsg, isError: true });
-            } finally { saveHistory(); }
-        }
-
-        // --- PWA: XỬ LÝ SỰ KIỆN CÀI ĐẶT ỨNG DỤNG ---
-        let deferredPrompt;
-        const installAppBtn = document.getElementById('installAppBtn');
-
-        // Đăng ký Service Worker
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js').catch(err => console.log('Lỗi đăng ký Service Worker:', err));
-            });
-        }
-
-        // Lắng nghe sự kiện trước khi cài đặt để hiện nút
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            installAppBtn.style.display = 'block'; 
-        });
-
-        // Xử lý khi người dùng bấm nút cài đặt
-        installAppBtn.addEventListener('click', async () => {
-            if (deferredPrompt !== null) {
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === 'accepted') {
-                    installAppBtn.style.display = 'none';
-                }
-                deferredPrompt = null;
+                let parsedPayload = JSON.parse(text);
+                jsonPreview.textContent = JSON.stringify(parsedPayload, null, 4);
+                jsonPreview.style.color = "var(--warning)";
+            } catch (err) {
+                jsonPreview.textContent = text;
+                jsonPreview.style.color = "var(--warning)";
             }
-        });
+        }
 
-        // Ẩn nút cài đặt nếu app đã được cài đặt thành công
-        window.addEventListener('appinstalled', () => {
-            installAppBtn.style.display = 'none';
-            console.log('Đã cài đặt ứng dụng');
-        });
+        rawJsonInput.oninput = handleValidate;
+
+        sendBtn.onclick = function() {
+            var url = webhookUrlInput.value.trim();
+            var payloadToSend = rawJsonInput.value;
+
+            responseBox.style.color = "var(--text-main)";
+
+            if (!url) {
+                responseBox.style.color = "var(--error)";
+                responseBox.textContent = "Lỗi: Vui lòng cấu hình Webhook URL trong mục Cài đặt (⚙️)!";
+                settingsModal.classList.add('active');
+                return;
+            }
+
+            sendBtn.innerHTML = "Đang xử lý...";
+            sendBtn.disabled = true;
+            responseBox.textContent = "Đang kết nối Server...";
+
+            fetch(url, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: payloadToSend
+            })
+            .then(async function(response) {
+                let isHttpError = !response.ok;
+                let resultText = await response.text();
+                let isAppError = false;
+
+                if (!resultText && !response.ok) {
+                    resultText = `[HTTP Error ${response.status}: ${response.statusText}]`;
+                } else if (!resultText) {
+                    resultText = `[Thành công nhưng Server không trả về dữ liệu]`;
+                }
+
+                try {
+                    var parsedJson = JSON.parse(resultText);
+                    if (parsedJson.status === "error" || parsedJson.error) {
+                        isAppError = true;
+                    }
+                    responseBox.textContent = JSON.stringify(parsedJson, null, 4);
+                } catch (e) {
+                    responseBox.textContent = resultText;
+                    if (isHttpError || resultText.trim() === "" || resultText.toLowerCase().includes("<!doctype html>")) {
+                        isAppError = true;
+                    }
+                }
+
+                if (isHttpError || isAppError) {
+                    responseBox.style.color = "var(--error)";
+                } else {
+                    responseBox.style.color = "var(--success)";
+                }
+
+                saveToHistory(payloadToSend);
+                resetSendBtn();
+            })
+            .catch(function(error) {
+                responseBox.style.color = "var(--error)";
+                responseBox.textContent = "❌ Lỗi mạng hoặc CORS (Fetch Failed):\n" + error.message + "\n\n💡 Nguyên nhân thường gặp:\n1. URL Webhook không chính xác.\n2. Apps Script chưa được Deploy ở quyền 'Anyone' (Bất kỳ ai).\n3. Lỗi CORS do Server chặn.";
+                resetSendBtn();
+            });
+        };
+
+        function resetSendBtn() {
+            sendBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:16px; height:16px;"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5" /></svg> GỬI DỮ LIỆU TỚI SERVER`;
+            sendBtn.disabled = false;
+        }
     </script>
 </body>
 </html>
