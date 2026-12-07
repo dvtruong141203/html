@@ -1,662 +1,301 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Shop Đinh Trường</title>
-  <style>
-    :root {
-      --page-max-w: min(1760px, 100%);
-      --page-pad: clamp(8px, 1.5vw, 22px);
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Khai báo PWA và Icon -->
+    <meta name="theme-color" content="#0084ff">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    
+    <title>Bot chat</title>
+    
+    <style>
+        :root {
+            --primary: #0084ff;
+            --primary-hover: #006dd6;
+            --bg-gradient: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            --chat-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-secondary: #4b5563;
+            --border-color: #e5e7eb;
+            --code-bg: #1e293b;
+            --code-text: #e2e8f0;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+        }
 
-      --card-min-w: min(100%, 330px);
-      --card-gap: clamp(10px, 1.4vw, 18px);
-      --card-pad: clamp(14px, 1.7vw, 24px);
-      --card-radius: 12px;
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body { width: 100%; height: 100%; overflow: hidden; position: fixed; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-gradient); color: var(--text-main);
+            display: flex; justify-content: center; align-items: center;
+        }
+        .chat-container {
+            width: 100%; height: 100%; max-width: 750px; max-height: 100vh;
+            background-color: var(--chat-bg); display: flex; flex-direction: column; position: relative;
+        }
+        @media (min-width: 768px) {
+            .chat-container { height: 100%; max-height: 850px; border-radius: var(--radius-lg); box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.1); }
+            body { padding: 12px; }
+        }
+        .header {
+            padding: 12px 16px; background-color: #ffffff; border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; flex-shrink: 0;
+        }
+        .header-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .header-title::before { content: ''; display: inline-block; width: 8px; height: 8px; background-color: #22c55e; border-radius: 50%; }
+        
+        /* CSS Nút cài đặt PWA */
+        .install-btn {
+            display: none; margin-left: auto; padding: 6px 12px;
+            background: #f3f4f6; color: var(--primary); border: 1px solid var(--border-color);
+            border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .install-btn:hover { background: #e5e7eb; }
 
-      --fs-heading: clamp(1.02rem, 0.96rem + 0.35vw, 1.24rem);
-      --fs-title: clamp(0.84rem, 0.8rem + 0.18vw, 0.95rem);
-      --fs-body: clamp(0.68rem, 0.66rem + 0.1vw, 0.75rem);
-      --fs-tag: clamp(0.62rem, 0.6rem + 0.08vw, 0.68rem);
-      --fs-btn: clamp(0.68rem, 0.66rem + 0.09vw, 0.74rem);
-
-      --bg-page: #f8f9fc;
-      --bg-card: #ffffff;
-      --bg-subtle: #f5f6fa;
-      --bg-subtle-hover: #eceff7;
-      --bg-tag: #eef1ff;
-      --text-main: #1f2430;
-      --text-muted: #5c6378;
-      --text-tag: #4850a8;
-      --border-color: #e4e7f0;
-      --accent: #5b5ce6;
-      --danger: #d93025;
-      --shadow-card: 0 6px 18px rgba(15, 23, 42, 0.06);
-    }
-
-    :root.dark,
-    [data-theme="dark"] {
-      --bg-page: #0f1117;
-      --bg-card: #171a24;
-      --bg-subtle: #1e2230;
-      --bg-subtle-hover: #262b3d;
-      --bg-tag: #252b48;
-      --text-main: #eef1f8;
-      --text-muted: #9aa2b8;
-      --text-tag: #aeb6ff;
-      --border-color: #292e40;
-      --shadow-card: 0 8px 22px rgba(0, 0, 0, 0.28);
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-      overflow-x: clip;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg-page);
-      color: var(--text-main);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: var(--fs-body);
-      line-height: 1.38;
-      overflow-x: clip;
-    }
-
-    input,
-    select,
-    textarea {
-      font-size: max(16px, 1rem);
-      font-family: inherit;
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg-card);
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .topbar-inner {
-      width: 100%;
-      max-width: var(--page-max-w);
-      margin-inline: auto;
-      padding: 10px var(--page-pad);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: var(--fs-title);
-      font-weight: 700;
-      color: var(--text-main);
-      text-decoration: none;
-    }
-
-    .brand-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 999px;
-      border: 3px solid var(--accent);
-      flex-shrink: 0;
-    }
-
-    .topbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .balance-pill {
-      padding: 5px 9px;
-      border-radius: 999px;
-      background: var(--bg-tag);
-      color: var(--text-tag);
-      font-size: var(--fs-tag);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .explorer-wrapper {
-      width: 100%;
-      max-width: var(--page-max-w);
-      margin-inline: auto;
-      padding: var(--page-pad);
-    }
-
-    .explorer-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 12px;
-      margin-bottom: clamp(10px, 1.4vw, 16px);
-    }
-
-    .explorer-title {
-      margin: 0;
-      font-size: var(--fs-heading);
-      line-height: 1.25;
-      font-weight: 700;
-    }
-
-    .explorer-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(var(--card-min-w), 1fr));
-      gap: var(--card-gap);
-      align-items: stretch;
-      width: 100%;
-    }
-
-    .card {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      min-width: 0;
-      height: auto;
-      padding: var(--card-pad);
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--card-radius);
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .card:hover {
-      border-color: var(--text-tag);
-      box-shadow: var(--shadow-card);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      margin-bottom: 10px;
-    }
-
-    .card-icon {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      background: var(--bg-tag);
-      color: var(--text-tag);
-      font-size: var(--fs-tag);
-      font-weight: 700;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: var(--fs-title);
-      line-height: 1.28;
-      font-weight: 600;
-      color: var(--text-main);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .card-meta {
-      display: grid;
-      grid-template-columns: 64px minmax(0, 1fr);
-      gap: 5px 8px;
-      margin: 0 0 12px;
-      font-size: var(--fs-body);
-      line-height: 1.32;
-    }
-
-    .card-meta dt {
-      margin: 0;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .card-meta dd {
-      margin: 0;
-      min-width: 0;
-      color: var(--text-main);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .tag-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      white-space: normal;
-      overflow: visible;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: var(--bg-tag);
-      color: var(--text-tag);
-      font-size: var(--fs-tag);
-      line-height: 1.22;
-      font-weight: 500;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .card-action,
-    .btn-secondary {
-      margin-top: auto;
-      width: 100%;
-      padding: 6px 10px;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-      font-size: var(--fs-btn);
-      line-height: 1.28;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .card-action:hover,
-    .btn-secondary:hover {
-      background: var(--bg-subtle-hover);
-      color: var(--text-main);
-    }
-
-    .btn-inline {
-      width: auto;
-      margin-top: 0;
-    }
-
-    .btn-primary {
-      padding: 6px 12px;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
-      font-size: var(--fs-btn);
-      line-height: 1.28;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .fab {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 40;
-      width: 44px;
-      height: 44px;
-      border: none;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #fff;
-      font-size: var(--fs-btn);
-      font-weight: 700;
-      box-shadow: var(--shadow-card);
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
-    }
-
-    .fab:active {
-      cursor: grabbing;
-    }
-
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(15, 23, 42, 0.42);
-      display: none;
-      justify-content: flex-end;
-    }
-
-    .drawer-backdrop.open {
-      display: flex;
-    }
-
-    .drawer {
-      width: min(340px, 92vw);
-      height: 100%;
-      background: var(--bg-card);
-      border-left: 1px solid var(--border-color);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
-    }
-
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .drawer-title {
-      margin: 0;
-      font-size: var(--fs-title);
-      font-weight: 700;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field label {
-      font-size: var(--fs-body);
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      background: var(--bg-page);
-      color: var(--text-main);
-    }
-
-    .toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
-      padding: 7px 12px;
-      border-radius: 8px;
-      background: var(--danger);
-      color: #fff;
-      font-size: var(--fs-btn);
-      font-weight: 600;
-      display: none;
-      max-width: min(92vw, 420px);
-    }
-
-    .toast.show {
-      display: block;
-    }
-
-    @media (max-width: 480px) {
-      :root {
-        --page-pad: 8px;
-        --card-pad: 12px;
-        --card-gap: 8px;
-        --card-min-w: 100%;
-      }
-    }
-
-    @media (min-width: 1600px) {
-      :root {
-        --page-max-w: min(1920px, 96vw);
-        --card-min-w: 360px;
-      }
-    }
-  </style>
+        .chat-window { flex: 1; padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background-color: #fafafa; }
+        .message { max-width: 90%; padding: 10px 12px; border-radius: 12px; line-height: 1.5; font-size: 13px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+        .msg-text { word-wrap: break-word; white-space: pre-wrap; }
+        .message.user { align-self: flex-end; background-color: var(--primary); color: white; border-bottom-right-radius: 4px; }
+        .message.bot { align-self: flex-start; background-color: #e5e7eb; color: var(--text-main); border-bottom-left-radius: 4px; }
+        .message.error { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        
+        .copy-btn { align-self: flex-end; background: rgba(0, 0, 0, 0.05); border: none; border-radius: 6px; padding: 4px; cursor: pointer; color: inherit; display: flex; align-items: center; justify-content: center; transition: 0.2s; width: 26px; height: 26px; }
+        .message.user .copy-btn { background: rgba(255, 255, 255, 0.2); color: white; }
+        .message.bot .copy-btn { background: rgba(0, 0, 0, 0.08); color: var(--text-secondary); }
+        
+        .history-dropdown { position: absolute; bottom: 60px; left: 10px; right: 50px; max-height: 200px; background: white; border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: 0 8px 20px -4px rgba(0,0,0,0.15); overflow-y: auto; display: none; z-index: 100; padding: 8px; }
+        .history-dropdown-header { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .history-item { padding: 8px 10px; background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 8px; margin-bottom: 6px; font-size: 13px; cursor: pointer; word-break: break-all; }
+        
+        .input-area { padding: 10px 14px; background-color: #ffffff; border-top: 1px solid var(--border-color); display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0; position: relative; }
+        .input-area textarea { flex: 1; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 20px; outline: none; resize: none; font-size: 14px; max-height: 100px; overflow-y: auto; line-height: 1.4; background-color: #f9fafb; transition: border-color 0.2s; }
+        .icon-action-btn { background: #f3f4f6; border: 1px solid var(--border-color); border-radius: 50%; width: 38px; height: 38px; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-shrink: 0; font-size: 16px; transition: background 0.2s; }
+        .input-area button.send-btn { background-color: var(--primary); color: white; border: none; border-radius: 50%; width: 38px; height: 38px; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .input-area button.send-btn svg { width: 16px; height: 16px; fill: white; }
+    </style>
 </head>
 <body>
-  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>Shop Đinh Trường</span>
-      </a>
+    <div class="chat-container">
+        <div class="history-dropdown" id="historyDropdown">
+            <div class="history-dropdown-header">
+                <span>Chọn mẫu tin nhắn:</span>
+                <span style="cursor:pointer; color: #dc2626; font-weight: 500; font-size: 14px" onclick="toggleHistoryMenu()">✕</span>
+            </div>
+            <div id="historyListContainer"></div>
+        </div>
 
-      <div class="topbar-actions">
-        <span id="balanceDisplay" class="balance-pill">Số dư: 0đ</span>
-        <button id="topupBtn" type="button" class="btn-primary">Nạp tiền</button>
-        <button id="themeBtn" type="button" class="btn-secondary btn-inline">Giao diện</button>
-      </div>
+        <div class="header">
+            <span class="header-title">Bot chat</span>
+            <!-- Nút cài đặt sẽ tự động hiện khi dùng Chrome/Android hoặc trình duyệt tương thích -->
+            <button id="installAppBtn" class="install-btn">⬇️ Cài đặt App</button>
+        </div>
+
+        <div class="chat-window" id="chatWindow"></div>
+
+        <div class="input-area">
+            <button class="icon-action-btn" onclick="toggleHistoryMenu()">📂</button>
+            <textarea id="messageInput" placeholder="Nhập nội dung tin nhắn..." rows="1" oninput="autoResizeTextarea(this)"></textarea>
+            <button class="send-btn" onclick="sendMessage()">
+                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
+            </button>
+        </div>
     </div>
-  </header>
 
-  <main class="explorer-wrapper">
-    <div class="explorer-header">
-      <h1 class="explorer-title">Danh mục ứng dụng</h1>
-      <div class="explorer-toolbar">
-        <button id="openDrawerBtn" type="button" class="btn-secondary btn-inline">Danh mục</button>
-        <button id="reloadBtn" type="button" class="btn-primary">Làm mới</button>
-      </div>
-    </div>
+    <script>
+        const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzbdJVo2CfRJI7SXcL8IVpX91CBKWvORflpjN3fHpx5miz6-AlB-QtW9otD1SVXBK-YjQ/exec";
+        const STORAGE_TTL = 3 * 60 * 1000; // Thời gian lưu trữ: 3 phút (180.000 ms)
+        const KEY_HISTORY = 'chatHistoryTextV2';
+        const KEY_SENT = 'sentMessagesListTextV2';
+        const KEY_EXPIRY = 'chatStorageExpiryV2';
 
-    <section id="cardGrid" class="card-grid" aria-label="Danh sách ứng dụng"></section>
-  </main>
+        const chatWindow = document.getElementById('chatWindow');
+        const messageInput = document.getElementById('messageInput');
+        const historyDropdown = document.getElementById('historyDropdown');
+        const historyListContainer = document.getElementById('historyListContainer');
+        
+        let chatHistory = [];
+        let sentMessagesList = [];
+        let autoClearTimer = null;
 
-  <button id="fabBtn" type="button" class="fab" aria-label="Mở danh mục">Menu</button>
+        // Xóa dữ liệu khi hết hạn 3 phút
+        function clearStoredData() {
+            localStorage.removeItem(KEY_HISTORY);
+            localStorage.removeItem(KEY_SENT);
+            localStorage.removeItem(KEY_EXPIRY);
+            chatHistory = [];
+            sentMessagesList = [];
+            chatWindow.innerHTML = '';
+            appendMessage('bot', 'Hệ thống đã sẵn sàng.');
+            if (historyDropdown.style.display === 'block') {
+                renderHistoryDropdownList();
+            }
+        }
 
-  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true">
-    <aside class="drawer" aria-label="Danh mục tài khoản">
-      <div class="drawer-head">
-        <h2 class="drawer-title">Danh mục</h2>
-        <button id="closeDrawerBtn" type="button" class="btn-secondary btn-inline">Đóng</button>
-      </div>
+        // Hẹn giờ tự động xóa khi người dùng vẫn đang mở trang
+        function scheduleAutoClear(delayMs) {
+            if (autoClearTimer) clearTimeout(autoClearTimer);
+            autoClearTimer = setTimeout(() => {
+                clearStoredData();
+            }, delayMs);
+        }
 
-      <form id="passwordForm" class="field" novalidate>
-        <label for="oldPass">Mật khẩu hiện tại</label>
-        <input id="oldPass" type="password" autocomplete="current-password" />
+        window.onload = function() {
+            const expiryTime = Number(localStorage.getItem(KEY_EXPIRY));
+            const now = Date.now();
 
-        <label for="newPass">Mật khẩu mới</label>
-        <input id="newPass" type="password" autocomplete="new-password" />
+            // Kiểm tra còn trong hạn 3 phút hay không
+            if (expiryTime && now < expiryTime) {
+                const savedHistory = localStorage.getItem(KEY_HISTORY);
+                if (savedHistory) {
+                    try {
+                        chatHistory = JSON.parse(savedHistory);
+                        renderHistory();
+                    } catch (e) {
+                        chatHistory = [];
+                        appendMessage('bot', 'Hệ thống đã sẵn sàng.');
+                    }
+                } else {
+                    appendMessage('bot', 'Hệ thống đã sẵn sàng.');
+                }
 
-        <label for="confirmPass">Xác nhận mật khẩu mới</label>
-        <input id="confirmPass" type="password" autocomplete="new-password" />
+                const savedSent = localStorage.getItem(KEY_SENT);
+                if (savedSent) {
+                    try { sentMessagesList = JSON.parse(savedSent); } catch (e) { sentMessagesList = []; }
+                }
 
-        <button type="submit" class="btn-primary" style="margin-top: 6px;">Đổi mật khẩu</button>
-      </form>
+                // Hẹn giờ xóa theo thời gian còn lại
+                scheduleAutoClear(expiryTime - now);
+            } else {
+                // Hết hạn hoặc lần đầu truy cập
+                clearStoredData();
+            }
+        };
 
-      <button id="logoutBtn" type="button" class="btn-secondary" style="margin-top: auto;">Đăng xuất</button>
-    </aside>
-  </div>
+        function saveHistory() { 
+            localStorage.setItem(KEY_HISTORY, JSON.stringify(chatHistory)); 
+            localStorage.setItem(KEY_SENT, JSON.stringify(sentMessagesList));
+            localStorage.setItem(KEY_EXPIRY, String(Date.now() + STORAGE_TTL));
+            scheduleAutoClear(STORAGE_TTL);
+        }
 
-  <script>
-    const APPS = [
-      { code: "SS", name: "SushiSwap", dev: "SushiSwap", id: "app_sushiswap_01", tags: ["DeFi", "Swap"], url: "#sushiswap" },
-      { code: "AV", name: "Aave V3", dev: "Aave V3", id: "app_aave_v3_02", tags: ["Lending", "V3"], url: "#aave" },
-      { code: "CV", name: "Curve Finance", dev: "Curve Finance", id: "app_curve_03", tags: ["Stable", "Pool"], url: "#curve" },
-      { code: "LD", name: "Lido", dev: "Lido", id: "app_lido_04", tags: ["Staking", "ETH"], url: "#lido" },
-      { code: "SX", name: "Synthetix", dev: "Synthetix", id: "app_synthetix_05", tags: ["Perps", "V3"], url: "#synthetix" },
-      { code: "UN", name: "Uniswap V3", dev: "Uniswap V3", id: "app_uniswap_v3_06", tags: ["DEX", "V3"], url: "#uniswap" },
-      { code: "YF", name: "Yearn Finance", dev: "Yearn Finance", id: "app_yearn_07", tags: ["Vault", "Yield"], url: "#yearn" },
-      { code: "MK", name: "MakerDAO", dev: "MakerDAO", id: "app_makerdao_08", tags: ["DAI", "CDP"], url: "#makerdao" }
-    ];
+        function toggleHistoryMenu() {
+            if (historyDropdown.style.display === 'block') { historyDropdown.style.display = 'none'; } 
+            else { renderHistoryDropdownList(); historyDropdown.style.display = 'block'; }
+        }
 
-    const cardGrid = document.getElementById("cardGrid");
-    const toastEl = document.getElementById("toast");
-    const drawerBackdrop = document.getElementById("drawerBackdrop");
-    const fabBtn = document.getElementById("fabBtn");
-    let toastTimer = null;
+        function renderHistoryDropdownList() {
+            historyListContainer.innerHTML = '';
+            if (sentMessagesList.length === 0) {
+                historyListContainer.innerHTML = '<div style="padding: 10px; color: #6b7280; font-size: 13px; text-align: center;">Chưa có mẫu tin nhắn.</div>'; return;
+            }
+            const recentMsgs = [...sentMessagesList].reverse();
+            recentMsgs.forEach(msg => {
+                const item = document.createElement('div');
+                item.className = 'history-item'; item.textContent = msg;
+                item.onclick = () => { messageInput.value = msg; autoResizeTextarea(messageInput); historyDropdown.style.display = 'none'; messageInput.focus(); };
+                historyListContainer.appendChild(item);
+            });
+        }
 
-    function showError(message) {
-      toastEl.textContent = message;
-      toastEl.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.remove("show");
-      }, 2000);
-    }
+        function autoResizeTextarea(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 100) + 'px';
+        }
 
-    function createCard(item) {
-      const article = document.createElement("article");
-      article.className = "card";
+        function appendMessage(sender, text, isError = false) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender} ${isError ? 'error' : ''}`;
+            
+            const textDiv = document.createElement('div');
+            textDiv.className = 'msg-text'; textDiv.textContent = text; msgDiv.appendChild(textDiv);
 
-      const header = document.createElement("div");
-      header.className = "card-header";
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'copy-btn'; copyBtn.title = 'Sao chép';
+            const iconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+            copyBtn.innerHTML = iconSvg;
+            
+            copyBtn.onclick = function() {
+                navigator.clipboard.writeText(text).then(() => {
+                    copyBtn.innerHTML = `✅`; setTimeout(() => { copyBtn.innerHTML = iconSvg; }, 2000);
+                }).catch(err => alert('Lỗi sao chép: ' + err));
+            };
+            msgDiv.appendChild(copyBtn);
+            chatWindow.appendChild(msgDiv);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
 
-      const icon = document.createElement("span");
-      icon.className = "card-icon";
-      icon.textContent = item.code;
+        function renderHistory() { chatWindow.innerHTML = ''; chatHistory.forEach(msg => appendMessage(msg.sender, msg.text, msg.isError)); }
 
-      const title = document.createElement("h2");
-      title.className = "card-title";
-      title.textContent = item.name;
+        messageInput.addEventListener('keydown', function(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
 
-      header.append(icon, title);
+        async function sendMessage() {
+            let rawText = messageInput.value.trim();
+            if (!rawText) return;
+            historyDropdown.style.display = 'none';
+            let payloadToSend = rawText;
 
-      const meta = document.createElement("dl");
-      meta.className = "card-meta";
+            if (!sentMessagesList.includes(payloadToSend)) sentMessagesList.push(payloadToSend);
 
-      const rows = [
-        ["Nhà phát triển", item.dev],
-        ["Mã", item.id]
-      ];
+            appendMessage('user', payloadToSend);
+            chatHistory.push({ sender: 'user', text: payloadToSend });
+            messageInput.value = ''; messageInput.style.height = 'auto';
+            saveHistory(); chatWindow.scrollTop = chatWindow.scrollHeight;
 
-      for (const [label, value] of rows) {
-        const dt = document.createElement("dt");
-        dt.textContent = label;
-        const dd = document.createElement("dd");
-        dd.textContent = value;
-        dd.title = value;
-        meta.append(dt, dd);
-      }
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payloadToSend
+                });
+                const responseText = await response.text();
+                appendMessage('bot', responseText);
+                chatHistory.push({ sender: 'bot', text: responseText });
+            } catch (error) {
+                const errorMsg = `Lỗi kết nối: ${error.message}`;
+                appendMessage('bot', errorMsg, true);
+                chatHistory.push({ sender: 'bot', text: errorMsg, isError: true });
+            } finally { saveHistory(); }
+        }
 
-      const dtTag = document.createElement("dt");
-      dtTag.textContent = "Nhãn";
-      const ddTag = document.createElement("dd");
-      ddTag.className = "tag-list";
+        // --- PWA: XỬ LÝ SỰ KIỆN CÀI ĐẶT ỨNG DỤNG ---
+        let deferredPrompt;
+        const installAppBtn = document.getElementById('installAppBtn');
 
-      for (const tagText of item.tags) {
-        const span = document.createElement("span");
-        span.className = "tag";
-        span.textContent = tagText;
-        ddTag.append(span);
-      }
-      meta.append(dtTag, ddTag);
+        // Đăng ký Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.log('Lỗi đăng ký Service Worker:', err));
+            });
+        }
 
-      const action = document.createElement("button");
-      action.type = "button";
-      action.className = "card-action";
-      action.textContent = "Mở";
-      action.addEventListener("click", () => {
-        window.location.hash = item.url;
-      });
+        // Lắng nghe sự kiện trước khi cài đặt để hiện nút
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installAppBtn.style.display = 'block'; 
+        });
 
-      article.append(header, meta, action);
-      return article;
-    }
+        // Xử lý khi người dùng bấm nút cài đặt
+        installAppBtn.addEventListener('click', async () => {
+            if (deferredPrompt !== null) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    installAppBtn.style.display = 'none';
+                }
+                deferredPrompt = null;
+            }
+        });
 
-    function renderCards(list) {
-      cardGrid.replaceChildren(...list.map(createCard));
-    }
-
-    function setDrawer(open) {
-      drawerBackdrop.classList.toggle("open", open);
-      drawerBackdrop.setAttribute("aria-hidden", String(!open));
-    }
-
-    document.getElementById("openDrawerBtn").addEventListener("click", () => setDrawer(true));
-    document.getElementById("closeDrawerBtn").addEventListener("click", () => setDrawer(false));
-    drawerBackdrop.addEventListener("click", (e) => {
-      if (e.target === drawerBackdrop) setDrawer(false);
-    });
-
-    document.getElementById("themeBtn").addEventListener("click", () => {
-      document.documentElement.classList.toggle("dark");
-    });
-
-    document.getElementById("topupBtn").addEventListener("click", () => {
-      showError("Chưa kết nối cổng nạp tiền.");
-    });
-
-    document.getElementById("reloadBtn").addEventListener("click", () => {
-      renderCards(APPS);
-    });
-
-    document.getElementById("passwordForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const oldPass = document.getElementById("oldPass").value;
-      const newPass = document.getElementById("newPass").value;
-      const confirmPass = document.getElementById("confirmPass").value;
-
-      if (!oldPass || !newPass) {
-        showError("Nhập đủ mật khẩu cũ và mới.");
-        return;
-      }
-      if (newPass !== confirmPass) {
-        showError("Mật khẩu xác nhận không khớp.");
-        return;
-      }
-      e.target.reset();
-      setDrawer(false);
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", () => {
-      localStorage.clear();
-      setDrawer(false);
-      showError("Đã xóa phiên đăng nhập.");
-    });
-
-    let dragState = null;
-    fabBtn.addEventListener("pointerdown", (e) => {
-      const rect = fabBtn.getBoundingClientRect();
-      dragState = {
-        id: e.pointerId,
-        startX: e.clientX,
-        startY: e.clientY,
-        origX: rect.left,
-        origY: rect.top,
-        moved: false
-      };
-      fabBtn.setPointerCapture(e.pointerId);
-    });
-
-    fabBtn.addEventListener("pointermove", (e) => {
-      if (!dragState || e.pointerId !== dragState.id) return;
-      const dx = e.clientX - dragState.startX;
-      const dy = e.clientY - dragState.startY;
-      if (Math.hypot(dx, dy) > 4) dragState.moved = true;
-
-      const maxX = window.innerWidth - fabBtn.offsetWidth - 8;
-      const maxY = window.innerHeight - fabBtn.offsetHeight - 8;
-      const nextX = Math.min(Math.max(8, dragState.origX + dx), maxX);
-      const nextY = Math.min(Math.max(8, dragState.origY + dy), maxY);
-
-      fabBtn.style.left = `${nextX}px`;
-      fabBtn.style.top = `${nextY}px`;
-      fabBtn.style.right = "auto";
-      fabBtn.style.bottom = "auto";
-    });
-
-    fabBtn.addEventListener("pointerup", (e) => {
-      if (!dragState || e.pointerId !== dragState.id) return;
-      if (!dragState.moved) setDrawer(true);
-      dragState = null;
-    });
-
-    renderCards(APPS);
-  </script>
+        // Ẩn nút cài đặt nếu app đã được cài đặt thành công
+        window.addEventListener('appinstalled', () => {
+            installAppBtn.style.display = 'none';
+            console.log('Đã cài đặt ứng dụng');
+        });
+    </script>
 </body>
 </html>
